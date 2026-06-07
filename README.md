@@ -7,8 +7,8 @@ Based on the original [Ricoh_Aficio_SP1XX_CUPS_driver](https://github.com/alysog
 ## Quick Install
 
 ```bash
-git clone <this-repo-url>
-cd <repo-folder>
+git clone https://github.com/jv-abhilash/ricoh-sp111-ubuntu-driver.git
+cd ricoh-sp111-ubuntu-driver
 sudo ./install.sh
 ```
 
@@ -100,7 +100,7 @@ Or use the CUPS web interface at `http://localhost:631`.
 
 ```bash
 # Print a test page
-lp -d Ricoh-SP-111 /path/to/test.pdf
+lp -d SP-111-DDST /usr/share/cups/data/default-testpage.pdf
 
 # Check CUPS status
 lpstat -p Ricoh-SP-111
