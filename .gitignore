@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.jbig
+*.pbm
+*.ps
+*.out
+/tmp/
+DOUT.OUT
+DLOG.LOG

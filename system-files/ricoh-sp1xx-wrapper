@@ -1,0 +1,39 @@
+#!/bin/sh
+TMPPS=$(mktemp /tmp/ricoh-input-XXXXXX.ps)
+TMPPDF=$(mktemp /tmp/ricoh-input-XXXXXX.pdf)
+TMPJBG=$(mktemp /tmp/ricoh-output-XXXXXX.jbg)
+LOGFILE=/tmp/ricoh-wrapper.log
+echo "=== JOB START $(date) ===" >> $LOGFILE
+echo "ARGS: $@" >> $LOGFILE
+
+# Try arg6 as file first
+if [ -n "$6" ] && [ -f "$6" ] && [ -s "$6" ]; then
+    echo "Using arg6: $6" >> $LOGFILE
+    pdf2ps "$6" "$TMPPS" 2>> $LOGFILE
+# Otherwise read stdin
+else
+    echo "Reading stdin" >> $LOGFILE
+    cat > "$TMPPDF"
+    if [ -s "$TMPPDF" ]; then
+        pdf2ps "$TMPPDF" "$TMPPS" 2>> $LOGFILE
+    fi
+fi
+
+echo "PS size: $(ls -lh $TMPPS)" >> $LOGFILE
+
+if [ ! -s "$TMPPS" ]; then
+    echo "ERROR: Empty PS file, aborting" >> $LOGFILE
+    rm -f "$TMPPS" "$TMPPDF" "$TMPJBG"
+    exit 1
+fi
+
+python3 /opt/ricoh_driver/ricoh-sp1xx-drv.py "$1" "$2" "$3" "$4" "$5" "$TMPPS" > "$TMPJBG" 2>> $LOGFILE
+RET=$?
+echo "Driver exit: $RET, JBG: $(ls -lh $TMPJBG)" >> $LOGFILE
+
+if [ $RET -eq 0 ] && [ -s "$TMPJBG" ]; then
+    cat "$TMPJBG"
+fi
+
+rm -f "$TMPPS" "$TMPPDF" "$TMPJBG"
+exit $RET

@@ -1,0 +1,6 @@
+/opt/ricoh_driver/ r,
+/opt/ricoh_driver/** rmix,
+/tmp/ricoh_sp1xxx/ rw,
+/tmp/ricoh_sp1xxx/** rwk,
+/usr/bin/python3* rix,
+capability net_admin,

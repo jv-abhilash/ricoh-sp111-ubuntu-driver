@@ -10,7 +10,7 @@
 *Manufacturer: "Ricoh"
 *ModelName: "Ricoh Aficio SP 1XX"
 *ShortNickName: "Ricoh Aficio SP 1XX"
-*NickName: "Ricoh Aficio SP 100, ricoh-sp1xx"
+*NickName: "Ricoh Aficio SP 100, ricoh-sp1xx-wrapper"
 *PSVersion: "(3010.000) 0"
 *LanguageLevel: "3"
 *ColorDevice: False
@@ -24,7 +24,7 @@
 *cupsVersion: 1.6
 *cupsModelNumber: 0
 *cupsManualCopies: False
-*cupsFilter: "application/vnd.cups-postscript 100 ricoh-sp1xx"
+*cupsFilter: "application/vnd.cups-ricoh-sp1xx 100 ricoh-sp1xx-wrapper"
 *cupsLanguages: "en"
 
 *OpenUI *PageSize/Media Size: PickOne

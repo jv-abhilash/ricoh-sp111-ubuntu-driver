@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 #####################################
 #ALYS: Driver for Ricoh sp1xx printer(tested on ricoh 111)
@@ -56,7 +56,7 @@ __temp_dir_host = "/tmp/ricoh_sp1xxx/"
 __out_fn ="" #default output to sdtout
 #__out_fn =__base+"DOUT.OUT" #redirects output to this file, not stdout
 
-__log_fn =""#won't dump any
+__log_fn ="/tmp/ricoh_debug.log"#debug logging enabled
 #__log_fn =__base+"DLOG.LOG"#will dump logs to this file
 
 #####################################################
@@ -65,9 +65,9 @@ __log_fn =""#won't dump any
 __out = None #the ouput stream variable 
 
 if __out_fn=="":
-    __out = sys.stdout #generate to stdout(normal behaviour)
+    __out = sys.stdout.buffer #generate to stdout(normal behaviour)
 else:    
-    __out = open(__out_fn,"w") #generate to a real file
+    __out = open(__out_fn,"wb") #generate to a real file
 
 ##################################
 #logging - define a logstrean 
@@ -174,7 +174,7 @@ elif find_option("Duplex=DuplexTumble"): __duplex = True
 def exitDriver(fcode):
 #    if not __copy_stream is None: __copy_stream.close()
     term("rm -rf "+ __uid) #delete temp folder
-    if __out!=sys.stdout:__out.close() #clode output file if ouput redirected
+    if __out!=sys.stdout.buffer:__out.close() #close output file if output redirected
     closeLog()
     exit(fcode) #exit script with specified return code
 
@@ -203,12 +203,12 @@ __temp_dir = __uid +"/"
 #send data to output file
 def out(fs): 
     log(fs)
-    __out.write(fs)
+    __out.write(fs.encode("ascii", errors="replace") if isinstance(fs, str) else fs)
     
 #send string to output file
 def outLine(fs):
     log(fs)
-    __out.write(fs+'\r\n') # \r\n is essential here! printer can read ms-dos strings only!!!
+    __out.write((fs+'\r\n').encode("ascii", errors="replace") if isinstance(fs+'\r\n', str) else fs+'\r\n') # \r\n is essential here!
  
 #emit "@pjl set" command
 def pjlLine(fs):
@@ -286,6 +286,7 @@ def parsePbmSize(ffile):
     lf.readline();   #log(">>>>"+lr) #magic P4
     lf.readline();   #log(">>>>"+lrr) #comment
     lrrr = lf.readline();  #log(">>>>"+lrrr) #width height
+    if isinstance(lrrr, bytes): lrrr = lrrr.decode("ascii")
     ls = lrrr.split(" ")
     lf.close()
     #return 4961,7016    
@@ -340,7 +341,9 @@ def addPage(fpage, faskflip=False):
 
 #get driver data source
 def getInput():
-    return " -" 
+    if len(sys.argv) > 6 and sys.argv[6] != '':
+        return sys.argv[6]
+    return "-" 
 
 ###############################################
 ###############################################
@@ -414,7 +417,7 @@ def doJobSimple():
     llast_page = findLastPage("-page.ps")    
     log("LAST PAGE = "+str(llast_page))
     if not __duplex: #one side mode     
-        while inx<llast_page:
+        while inx<=llast_page:
             lpage = makePageFN(inx,"-page.ps") #make page file name from index
             log(">>> doing page: "+lpage)
         #   if not os.path.exists(lpage): break #end of pages
@@ -430,7 +433,7 @@ def doJobSimple():
           #### file generated, add footer ####
     else: #Duplex mode
 #        lpagesCount=0
-        while inx<llast_page: #print odd pages
+        while inx<=llast_page: #print odd pages
             lpage = makePageFN(inx,"-page.ps") #make page file name from index
             log(">>> doing page: "+lpage)
         #   if not os.path.exists(lpage): break #end of pages
@@ -446,7 +449,7 @@ def doJobSimple():
  
         #print even pages
         inx=2
-        while inx<llast_page: #print even pages
+        while inx<=llast_page: #print even pages
             lpage = makePageFN(inx,"-page.ps") #make page file name from index
             log(">>> doing page: "+lpage)
             #convert ps page to curr_page.pbm
